@@ -1,0 +1,6 @@
+out/
+browser-out/
+sources.txt
+*.class
+__pycache__/
+.DS_Store

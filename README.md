@@ -15,9 +15,10 @@ Distance must be positive and available battery must be non-negative. If require
 
 ## Run the application
 
-Use Java 8 or newer. On Windows, run `run-console.bat`, `run-gui.bat` or `run-browser.bat`. The console and Swing scripts compile the source if necessary (JDK required). The packaged Swing and browser JARs can also run directly:
+Use Java 8 or newer. On Windows, run `run-console.bat`, `run-gui.bat` or `run-browser.bat`. The included JARs run without a JDK; compilation is needed only when rebuilding from source. Run any of the three interfaces directly:
 
 ```sh
+java -cp RoboticsMovementController.jar robotics.controller.RobotController
 java -jar RoboticsMovementController.jar
 java -jar browser/Robotics_Browser_Demo.jar
 ```
@@ -50,10 +51,18 @@ Movement Status: FEASIBLE
 - `browser/` — local Java HTTP adapter and browser presentation.
 - `tests/` — reproducible CLI test cases and execution logs.
 - `screenshots/` — actual application component renders.
-- `docs/` — mini-project report.
+- [Project report (PDF)](docs/Robotics_Movement_Controller_Report.pdf) — problem statement, workflow, class diagram, Java source and execution evidence.
 
 ## Validation
 
-After compilation, run `python tests/run_tests.py`. The test suite covers the prescribed valid and invalid cases, insufficient battery, exact battery, negative battery, zero distance, zero battery, invalid type and nonnumeric input. The Swing screens were exercised and rendered offscreen. The browser event/data tests use a DOM stub against the real Java backend; they are not live visual browser tests.
+Run `python tests/run_tests.py` with Python 3; it uses compiled classes when available, otherwise the included Swing JAR. The test suite covers the prescribed valid and invalid cases, insufficient battery, exact battery, negative battery, zero distance, zero battery, invalid type and nonnumeric input. The Swing screens were exercised and rendered offscreen. The browser event/data tests use a DOM stub against the real Java backend; they are not live visual browser tests.
 
 The three primary cases are documented in the project report. No external runtime libraries or internet connection are required.
+
+## Execution evidence
+
+- [Valid movement](screenshots/02_Valid_Movement.png)
+- [Invalid distance](screenshots/03_Invalid_Distance.png)
+- [Insufficient energy](screenshots/04_Insufficient_Energy.png)
+
+The project has been tested with Java 21. To review the private repository, sign in with an authorised GitHub account.

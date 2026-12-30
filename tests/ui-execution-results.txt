@@ -1,0 +1,13 @@
+02_Valid_Movement.png PASS
+Required Energy: 50.00 Wh
+Remaining Energy: 30.00 Wh
+Movement Status: FEASIBLE
+03_Invalid_Distance.png PASS
+InvalidRobotOperationException: Distance must be positive.
+04_Insufficient_Energy.png PASS
+Required Energy: 150.00 Wh
+Movement Status: NOT_FEASIBLE
+Comparison PASS
+Flying   150.00 Wh   ·   NOT_FEASIBLE
+Wheeled   50.00 Wh   ·   FEASIBLE
+Stale assessment clearing PASS

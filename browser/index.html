@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotics Movement Controller</title>
+<style>
+:root{color-scheme:light;--ink:#202923;--muted:#647168;--paper:#f5f6f2;--white:#fff;--line:#dfe5dd;--green:#285c43;--green-dark:#19442f;--tint:#ebf2e9;--amber:#9b541c;--red:#a13736}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:wait;opacity:.6}
+button:focus-visible,input:focus-visible,summary:focus-visible,.robot-option:focus-within{outline:3px solid #81b99b;outline-offset:3px}
+.app-header{height:64px;border-bottom:1px solid var(--line);background:#fff}
+.header-inner{max-width:1080px;height:100%;margin:auto;padding:0 30px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;font-size:14px;font-weight:700;letter-spacing:-.02em}
+.brand-mark{width:28px;height:28px;border-radius:7px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:16px;font-weight:800}
+.brand-mark:before{content:"+";display:block;border:1px solid #aacbb7;border-radius:3px;line-height:15px;width:15px;text-align:center}
+.header-label{color:var(--muted);font-size:12px;white-space:nowrap}
+main{max-width:1080px;margin:auto;padding:49px 30px 60px}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:27px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,37px);font-weight:700;letter-spacing:-.045em;line-height:1.12}
+.intro p{margin-top:9px;color:var(--muted);font-size:14px}
+.examples{position:relative;flex-shrink:0}
+.examples summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;padding:8px 12px;background:transparent;border:1px solid #c9d3c9;border-radius:6px;font-weight:600;font-size:13px;white-space:nowrap}
+summary::-webkit-details-marker{display:none}
+.examples summary:after,.technical summary:after{content:"";display:block;width:7px;height:7px;border-bottom:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin:0 0 4px 3px;transition:transform .16s}
+.examples[open] summary:after,.technical[open] summary:after{transform:rotate(225deg);margin-top:5px}
+.example-menu{position:absolute;right:0;top:calc(100% + 8px);width:266px;padding:5px;border:1px solid var(--line);background:var(--white);border-radius:8px;box-shadow:0 10px 25px #20292313;z-index:5}
+.example-menu button{width:100%;display:block;text-align:left;border:0;background:transparent;border-radius:5px;padding:10px 12px;color:var(--ink)}
+.example-menu button:hover,.example-menu button:focus-visible{background:var(--tint)}
+.example-menu strong,.example-menu small{display:block}
+.example-menu strong{font-size:13px;font-weight:600}
+.example-menu small{font-size:12px;color:var(--muted);margin-top:2px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.84fr);align-items:start;border:1px solid var(--line);border-radius:12px;background:var(--white);overflow:hidden;min-height:450px}
+.form-panel{padding:28px 30px 26px}
+.section-title{font-size:16px;letter-spacing:-.015em;font-weight:700;margin-bottom:22px}
+.identity{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:14px}
+.field{min-width:0}
+.field label,.field-title{display:block;font-size:12px;color:#4f5c53;font-weight:650;margin-bottom:7px}
+.field input{width:100%;height:44px;border:1px solid #ccd7ce;border-radius:6px;background:#fff;color:var(--ink);padding:10px 12px;font-size:14px;min-width:0}
+.field input::placeholder{color:#929e95}
+.field input[aria-invalid="true"]{border-color:var(--red);background:#fff9f8}
+.unit-field{position:relative}
+.unit-field input{padding-right:45px}
+.unit{position:absolute;right:12px;top:12px;color:var(--muted);font-size:13px;pointer-events:none}
+.group{margin:20px 0 0;padding:0;border:0;min-width:0}
+.group legend{padding:0;margin-bottom:8px}
+.robot-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.robot-option{position:relative;display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid #d6ded5;border-radius:7px;cursor:pointer;min-width:0}
+.robot-option:has(input:checked){border-color:var(--green);background:#f1f6f0;box-shadow:0 0 0 1px var(--green)}
+.robot-option input{width:16px;height:16px;accent-color:var(--green);margin:0;flex-shrink:0}
+.robot-option strong{display:block;font-size:13px;font-weight:650;color:var(--ink)}
+.robot-option small{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+.distance-battery{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+.primary{border:0;background:var(--green);color:white;padding:12px 20px;border-radius:6px;font-weight:650;font-size:14px;transition:background .15s}
+.primary:hover{background:var(--green-dark)}
+.quiet{background:none;border:0;color:#55645a;padding:10px 1px;font-weight:600;font-size:13px}
+.quiet:hover{color:var(--green);text-decoration:underline}
+.result-panel{border-left:1px solid var(--line);background:#fafbf8;min-height:100%;padding:28px 28px 24px;display:flex;flex-direction:column}
+.result-panel .section-title{margin-bottom:20px}
+.empty-state{display:flex;flex:1;min-height:270px;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:var(--muted);padding:24px 14px}
+.empty-symbol{width:70px;height:36px;position:relative;border:2px solid #a6b5a7;border-radius:7px;margin-bottom:20px;display:grid;place-items:center}
+.empty-symbol:after{content:"";height:14px;width:5px;background:#a6b5a7;border-radius:0 2px 2px 0;position:absolute;right:-7px}
+.empty-symbol:before{content:"";height:20px;width:35px;background:#dce6dc;border-radius:3px;position:absolute;left:6px}
+.empty-state strong{color:#536157;font-size:14px;font-weight:650}
+.empty-state p{font-size:13px;margin-top:5px;max-width:240px}
+.result-head{display:flex;align-items:center;gap:12px;margin:0 0 22px}
+.status-icon{border-radius:50%;width:35px;height:35px;background:#e3eee2;color:var(--green);display:grid;place-items:center;font-size:19px;font-weight:650;flex-shrink:0}
+.status-icon.warn{color:var(--amber);background:#f7eadb}
+.status-icon.error{color:var(--red);background:#f8e7e5}
+.status-title{font-size:17px;font-weight:750;letter-spacing:-.02em;line-height:1.2}
+.status-title.good{color:var(--green)}
+.status-title.warn{color:var(--amber)}
+.status-title.error{color:var(--red)}
+.result-head p{font-size:12px;color:var(--muted);margin-top:4px}
+.energy-section{display:grid;gap:15px}
+.energy-row{min-width:0}
+.energy-label{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:12px;color:var(--muted);margin-bottom:6px}
+.energy-label strong{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+.track{height:9px;border-radius:2px;background:#e4eae2;overflow:hidden}
+.progress{height:100%;background:#668d72;width:0;transition:width .24s ease;max-width:100%;border-radius:2px}
+.progress.required{background:var(--green)}
+.progress.required.warn{background:#bd8149}
+.remaining{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#e9f0e6;border-radius:6px;padding:12px 14px;margin-top:20px}
+.remaining span{color:#4c6654;font-size:12px;font-weight:600}
+.remaining strong{font-size:22px;line-height:1;color:var(--green);letter-spacing:-.035em;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.deficit{border-left:3px solid #ca965d;padding:4px 10px;margin-top:18px;font-size:13px;line-height:1.45;color:#744b28}
+.error-text{padding:12px 13px;background:#fff5f4;border:1px solid #efcfcb;border-radius:6px;color:#8c3030;font-size:13px;overflow-wrap:anywhere}
+.result-actions{margin-top:20px;display:flex;gap:15px;flex-wrap:wrap;align-items:center}
+.compare-btn{border:1px solid #c5d1c6;border-radius:5px;background:#fff;color:#345641;font-size:12px;font-weight:650;padding:8px 10px}
+.compare-btn:hover{border-color:#52765c;background:#f1f6f0}
+.comparison{margin-top:17px;border-top:1px solid var(--line);padding-top:15px}
+.comparison h3{font-size:13px;font-weight:700;margin-bottom:9px}
+.compare-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:12px}
+.compare-row span:first-child{font-weight:600}
+.compare-row strong{font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.compare-status{font-size:10px;font-weight:750;color:var(--green)}
+.compare-status.warn{color:var(--amber)}
+.compare-note{font-size:12px;color:var(--muted);margin-top:7px}
+.technical{margin-top:20px;border-top:1px solid var(--line);font-size:12px;color:#526159}
+.technical summary{padding:13px 0 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;list-style:none;font-weight:600}
+.technical pre{font:11px/1.6 ui-monospace,Consolas,monospace;color:#e5efe6;background:#26392d;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:11px 0 6px}
+.tech-foot{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.copy{border:0;background:none;padding:3px 0;color:var(--green);font-weight:650;font-size:11px}
+.footer{display:flex;justify-content:space-between;gap:10px;margin-top:14px;color:var(--muted);font-size:11px}
+@media(max-width:760px){
+  main{padding:29px 20px 32px}.header-inner{padding:0 20px}.workspace{grid-template-columns:1fr;min-height:0}.form-panel,.result-panel{padding:22px}.result-panel{border-left:0;border-top:1px solid var(--line);min-height:0}.result-panel:has(#empty-state:not([hidden])){display:none}.intro{align-items:start;flex-wrap:wrap;gap:15px}.intro h1{font-size:29px}.intro p{font-size:13px}.example-menu{right:auto;left:0}.footer{flex-wrap:wrap}.header-label{display:none}
+}
+@media(max-width:390px){main{padding:23px 12px 25px}.form-panel,.result-panel{padding:17px}.robot-option{gap:8px;padding:9px}.robot-option small{font-size:10px}.primary{padding:11px 13px}.hero h1{font-size:26px}.compare-row{gap:7px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.app-header{background:white}.examples,.actions,.compare-btn,.copy,.footer{display:none}.workspace{display:block;overflow:visible;border:0}.result-panel{border:0;background:white}main{padding:10px}body{background:white}}
+
+/* Industrial instrument surface: IBM Plex typography, fixed visual hierarchy and restrained geometry. */
+@font-face{font-family:"IBM Plex Sans";src:url("/fonts/IBMPlexSans_400Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("/fonts/IBMPlexSans_700Bold.ttf") format("truetype");font-style:normal;font-weight:600 800;font-display:swap}
+:root{--paper:#f4f5f1;--ink:#202923;--green:#285c43;--green-dark:#19442f;--instrument:#1e2d25;--instrument-ink:#f6faf4;--instrument-muted:#b9c9bc;--instrument-line:#526657;--instrument-bar:#9dcaa1;--instrument-amber:#ecb475}
+body{font-family:"IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+.app-header{height:56px}.brand{font-size:15px;letter-spacing:0}.header-label{font-size:11px;letter-spacing:.045em;font-weight:700}
+main{padding-top:40px}.intro{margin-bottom:24px;align-items:center}.intro h1{font-size:clamp(28px,4vw,36px);font-weight:700;letter-spacing:-.025em}.intro p{margin-top:7px;font-size:14px}
+.examples summary{border-radius:4px;background:#fff;padding:10px 13px}.example-menu{border-radius:4px}.example-menu button{border-radius:2px}
+.workspace{grid-template-columns:1fr 1fr;border-radius:3px;min-height:468px}
+.form-panel{padding:27px 29px}.section-title{font-size:18px;letter-spacing:0}.field label,.field-title{font-size:13px}
+.field input{border-radius:3px;height:44px;font-size:15px}
+.robot-option{border-radius:3px;padding:12px 10px;gap:9px}.robot-option strong{font-size:14px}.robot-option small{font-size:11px}
+.actions{margin-top:25px}.primary{border-radius:3px;padding:11px 18px}.quiet{border:1px solid var(--line);padding:9px 13px;border-radius:3px}
+.result-panel{background:var(--instrument);color:var(--instrument-ink);border-left:0;padding:27px 29px}
+.result-panel .section-title{color:var(--instrument-ink);margin-bottom:23px}
+.empty-state{color:var(--instrument-muted);min-height:285px}.empty-symbol{border-color:var(--instrument-muted);border-radius:5px}.empty-symbol:before{background:#435747;width:22px}.empty-symbol:after{background:var(--instrument-muted)}
+.empty-state strong{color:var(--instrument-ink);font-size:16px}
+.result-head{margin-bottom:19px;gap:10px;align-items:start}
+.status-icon{width:24px;height:24px;border-radius:3px;background:#3a5440;color:var(--instrument-bar);font-size:14px}
+.status-icon.warn{background:#57452f;color:var(--instrument-amber)}.status-icon.error{color:#f7aaa6;background:#5c3834}
+.status-title{font-size:22px;line-height:1.1;letter-spacing:0}
+.status-title.good{color:var(--instrument-bar)}.status-title.warn{color:var(--instrument-amber)}.status-title.error{color:#f7aaa6}
+.result-head p{color:var(--instrument-muted);font-size:13px;overflow-wrap:anywhere}
+.energy-section{gap:14px}
+.energy-label{color:var(--instrument-muted);font-size:13px}
+.energy-label strong{color:var(--instrument-ink);font-size:17px;letter-spacing:-.02em}
+.energy-row:first-child .energy-label{display:block}
+.energy-row:first-child .energy-label strong{display:block;text-align:left;font-size:36px;line-height:1.2;letter-spacing:-.035em;margin-top:3px;margin-bottom:10px}
+.track{background:#3e5346;height:9px;border-radius:2px}.progress{background:#74917a}.progress.required{background:var(--instrument-bar)}.progress.required.warn{background:var(--instrument-amber)}
+.remaining{background:#2d4233;border-radius:3px;padding:11px 13px;margin-top:17px}
+.remaining span{color:var(--instrument-muted);font-size:13px}.remaining strong{color:var(--instrument-bar);font-size:23px}
+.deficit{background:#3a372b;color:var(--instrument-amber);border-color:var(--instrument-amber);padding:10px 12px;margin-top:17px}
+.error-text{background:#3b2d2a;border:1px solid #71443d;color:#f7aaa6;border-radius:3px;line-height:1.5}
+.result-actions{margin-top:17px}.compare-btn{border:1px solid var(--instrument-line);background:transparent;color:var(--instrument-ink);border-radius:3px;padding:9px 12px}
+.compare-btn:hover{background:#2b4032;border-color:#829d88;color:var(--instrument-ink)}
+.comparison{border-color:var(--instrument-line);margin-top:14px;padding-top:11px}.comparison h3{color:var(--instrument-muted);font-size:12px;font-weight:700}.compare-row{border-color:var(--instrument-line);font-size:13px}
+.compare-status{color:var(--instrument-bar);font-size:11px}.compare-status.warn{color:var(--instrument-amber)}.compare-note{color:var(--instrument-muted)}
+.technical{border-color:var(--instrument-line);color:var(--instrument-muted);margin-top:17px}.technical summary{font-size:13px}.technical pre{background:#283c30;color:var(--instrument-ink);border-radius:3px}.tech-foot{color:var(--instrument-muted)}.copy{color:var(--instrument-bar)}
+.footer{font-size:12px}
+@media(max-width:760px){main{padding:28px 18px}.workspace{grid-template-columns:1fr;min-height:0}.form-panel,.result-panel{padding:22px}.result-panel{border-top:1px solid var(--instrument-line)}.intro{align-items:start}.intro h1{font-size:29px}.energy-row:first-child .energy-label strong{font-size:32px}}
+@media(max-width:390px){main{padding:24px 12px}.form-panel,.result-panel{padding:17px}.robot-option{padding:9px 7px;gap:6px}.robot-option strong{font-size:13px}.robot-option small{font-size:10px}.primary{padding:10px 12px}}
+@media print{.result-panel{background:#fff;color:var(--ink)}.result-panel .section-title,.energy-label strong,.status-title,.result-head p,.energy-label,.remaining span,.remaining strong,.compare-note,.compare-row,.technical,.tech-foot{color:var(--ink)}.technical pre{color:var(--ink);background:#f2f4f1}.compare-btn{display:none}}
+
+</style>
+</head>
+<body>
+<header class="app-header"><div class="header-inner">
+  <div class="brand">Robotics Movement Controller</div>
+  <span class="header-label">B25CS35 / JAVA</span>
+</div></header>
+<main>
+  <div class="intro">
+    <div><h1>Energy assessment</h1><p>Check battery feasibility before authorizing a robot movement.</p></div>
+    <details class="examples" id="examples">
+      <summary>Load example</summary>
+      <div class="example-menu">
+        <button type="button" data-example="0"><strong>Valid wheeled operation</strong><small>100 m · 80 Wh available</small></button>
+        <button type="button" data-example="1"><strong>Invalid distance</strong><small>Flying robot · −20 m</small></button>
+        <button type="button" data-example="2"><strong>Insufficient battery</strong><small>Flying robot · 100 m · 100 Wh</small></button>
+      </div>
+    </details>
+  </div>
+
+  <div class="workspace">
+    <section class="form-panel" aria-labelledby="movement-heading">
+      <h2 class="section-title" id="movement-heading">Movement details</h2>
+      <form id="movement-form" novalidate>
+        <div class="identity">
+          <div class="field"><label for="id">Robot ID</label><input id="id" name="id" type="text" inputmode="numeric" placeholder="e.g. 101" autocomplete="off"></div>
+          <div class="field"><label for="name">Robot name</label><input id="name" name="name" placeholder="e.g. RoboA" autocomplete="off"></div>
+        </div>
+        <fieldset class="group">
+          <legend class="field-title">Robot type</legend>
+          <div class="robot-options">
+            <label class="robot-option"><input type="radio" name="type" id="wheeled" value="WHEELED" checked><span><strong>Wheeled</strong><small>0.5 Wh / m</small></span></label>
+            <label class="robot-option"><input type="radio" name="type" id="flying" value="FLYING"><span><strong>Flying</strong><small>1.5 Wh / m</small></span></label>
+          </div>
+        </fieldset>
+        <div class="distance-battery">
+          <div class="field"><label for="dist">Distance</label><div class="unit-field"><input id="dist" name="dist" type="number" step="any" placeholder="0" inputmode="decimal"><span class="unit">m</span></div></div>
+          <div class="field"><label for="battery">Available battery</label><div class="unit-field"><input id="battery" name="battery" type="number" step="any" placeholder="0" inputmode="decimal"><span class="unit">Wh</span></div></div>
+        </div>
+        <div class="actions"><button type="button" class="quiet" id="clear">Clear</button><button class="primary" type="submit" id="evaluate">Evaluate movement</button></div>
+      </form>
+    </section>
+
+    <section class="result-panel" aria-labelledby="result-heading" aria-live="polite">
+      <h2 class="section-title" id="result-heading">Energy budget</h2>
+      <div class="empty-state" id="empty-state">
+        <div class="empty-symbol" aria-hidden="true"></div>
+        <strong id="empty-title">Ready to assess movement</strong>
+        <p id="empty-message">Enter robot details and evaluate.</p>
+      </div>
+      <div id="result" hidden>
+        <div class="result-head">
+          <span class="status-icon" id="status-icon" aria-hidden="true"></span>
+          <div><h3 class="status-title" id="status"></h3><p id="result-context"></p></div>
+        </div>
+        <div id="valid-result" hidden>
+          <div class="energy-section" aria-label="Energy comparison">
+            <div class="energy-row">
+              <div class="energy-label"><span>Required energy</span><strong id="required"></strong></div>
+              <div class="track"><div class="progress required" id="required-bar"></div></div>
+            </div>
+            <div class="energy-row">
+              <div class="energy-label"><span>Available battery</span><strong id="available"></strong></div>
+              <div class="track"><div class="progress" id="available-bar"></div></div>
+            </div>
+          </div>
+          <div id="remaining-row" class="remaining" hidden><span>Remaining after movement</span><strong id="remaining"></strong></div>
+          <p class="deficit" id="deficit" hidden>The available battery is not sufficient for this movement.</p>
+          <div class="result-actions">
+            <button type="button" id="compare" class="compare-btn">Compare robot types</button>
+          </div>
+          <div id="comparison" class="comparison" hidden>
+            <h3>Same distance, alternative robot</h3>
+            <div id="comparison-content"></div>
+            <p id="compare-note" class="compare-note"></p>
+          </div>
+        </div>
+        <p class="error-text" id="error" hidden></p>
+        <details class="technical" id="technical">
+          <summary>Java execution details</summary>
+          <pre id="output"></pre>
+          <div class="tech-foot"><span id="runtime"></span><button id="copy" class="copy" type="button">Copy output</button></div>
+        </details>
+      </div>
+    </section>
+  </div>
+  <div class="footer"><span>B25CS35 · Problem 14</span><span>Runs locally using Java</span></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fieldIds=["id","name","dist","battery"];
+const form=$("movement-form");
+const exampleData=[
+  {id:"101",name:"RoboA",type:"WHEELED",dist:"100",battery:"80"},
+  {id:"102",name:"DroneA",type:"FLYING",dist:"-20",battery:"100"},
+  {id:"103",name:"DroneB",type:"FLYING",dist:"100",battery:"100"}
+];
+let active=null, sequence=0, last=null;
+
+function values() {
+  return Object.assign(Object.fromEntries(fieldIds.map(k=>[k,$(k).value.trim()])),
+    {type:$("flying").checked?"FLYING":"WHEELED"});
+}
+function clearValidation() {
+  for(const id of fieldIds) $(id).removeAttribute("aria-invalid");
+}
+function collapseResult() {
+  sequence++;
+  if(active) active.abort();
+  active=null;last=null;
+  $("evaluate").disabled=false;
+  $("evaluate").textContent="Evaluate movement";
+  $("result").hidden=true;
+  $("empty-state").hidden=false;
+  $("empty-title").textContent="Ready to assess movement";
+  $("empty-message").textContent="Enter robot details and evaluate.";
+  $("comparison").hidden=true;
+  $("technical").open=false;
+  clearValidation();
+}
+function setExample(data) {
+  collapseResult();
+  for(const id of fieldIds) $(id).value=data[id];
+  $("wheeled").checked=data.type==="WHEELED";
+  $("flying").checked=data.type==="FLYING";
+  $("examples").open=false;
+  $("evaluate").focus();
+}
+for(const button of document.querySelectorAll("[data-example]")){
+  button.addEventListener("click",()=>setExample(exampleData[Number(button.dataset.example)]));
+}
+document.addEventListener("click",event=>{
+  if($("examples").open&&!$("examples").contains(event.target)) $("examples").open=false;
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&$("examples").open){
+    $("examples").open=false;
+    $("examples").querySelector("summary").focus();
+  }
+});
+form.addEventListener("input",collapseResult);
+$("clear").addEventListener("click",()=>{
+  form.reset();collapseResult();$("id").focus();
+});
+function parseOutput(output){
+  const required=output.match(/^Required Energy: (.+?) Wh$/m);
+  const remaining=output.match(/^Remaining Energy: (.+?) Wh$/m);
+  const status=output.match(/^Movement Status: (FEASIBLE|NOT_FEASIBLE)$/m);
+  return {required:required?required[1]:null,remaining:remaining?remaining[1]:null,
+    status:status?status[1]:"INVALID"};
+}
+async function evaluate(data,signal) {
+  const response=await fetch("/evaluate",{method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams(data),signal});
+  const payload=await response.json();
+  if(!response.ok||typeof payload.output!=="string")
+    throw new Error(payload.error||"The Java controller did not respond correctly.");
+  return Object.assign(payload,parseOutput(payload.output));
+}
+function typeName(type) {return type==="FLYING"?"Flying":"Wheeled"}
+function formatBattery(value) {
+  return Number.isFinite(Number(value))?Number(value).toFixed(2):value;
+}
+function setVerdict(state, context) {
+  const status=$("status"), icon=$("status-icon");
+  const color=state==="FEASIBLE"?"good":state==="NOT_FEASIBLE"?"warn":"error";
+  status.className="status-title "+color;
+  status.textContent=state==="INVALID"?"Invalid input":state==="UNAVAILABLE"?"Controller unavailable":state;
+  icon.className="status-icon "+color;
+  icon.textContent=state==="FEASIBLE"?"✓":state==="NOT_FEASIBLE"?"!":"×";
+  $("result-context").textContent=context;
+}
+function markInvalid(output) {
+  if(output.includes("Distance")) $("dist").setAttribute("aria-invalid","true");
+  else if(output.includes("Battery")) $("battery").setAttribute("aria-invalid","true");
+  else if(output.includes("name is required")) $("name").setAttribute("aria-invalid","true");
+  else {
+    for(const k of fieldIds) if(!$(k).value.trim()) $(k).setAttribute("aria-invalid","true");
+  }
+}
+function showResult(data, response) {
+  $("result").hidden=false;$("empty-state").hidden=true;
+  $("output").textContent=response.output;
+  $("runtime").textContent=response.runtime+" · "+response.ms+" ms";
+  $("technical").hidden=false;$("technical").open=false;
+  $("copy").textContent="Copy output";
+  $("comparison").hidden=true;
+  $("compare").disabled=false;$("compare").textContent="Compare robot types";
+  $("compare-note").textContent="";
+  const isValid=response.status==="FEASIBLE"||response.status==="NOT_FEASIBLE";
+  $("valid-result").hidden=!isValid;$("error").hidden=isValid;
+  if(!isValid){
+    setVerdict("INVALID",data.name||"Movement request");
+    $("error").textContent=response.output;
+    markInvalid(response.output);return;
+  }
+  setVerdict(response.status,data.name+" · "+typeName(data.type)+" · "+data.dist+" m");
+  const feasible=response.status==="FEASIBLE";
+  $("required").textContent=response.required+" Wh";
+  $("available").textContent=formatBattery(data.battery)+" Wh";
+  const req=Number(response.required),batt=Number(data.battery);
+  const max=Math.max(req,batt,Number.MIN_VALUE);
+  $("required-bar").style.width=(req/max*100)+"%";
+  $("available-bar").style.width=(batt/max*100)+"%";
+  $("required-bar").className="progress required"+(feasible?"":" warn");
+  $("remaining-row").hidden=!feasible;
+  $("remaining").textContent=feasible?response.remaining+" Wh":"";
+  $("deficit").hidden=feasible;
+  last={input:data, result:response};
+}
+function showFailure(message){
+  $("result").hidden=false;$("empty-state").hidden=true;
+  $("valid-result").hidden=true;$("error").hidden=false;
+  $("technical").hidden=true;
+  setVerdict("UNAVAILABLE","Connection to local Java service failed.");
+  $("error").textContent=message+" Check that the Java launch window is still open.";
+}
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(active) active.abort();
+  const seq=++sequence;last=null;clearValidation();
+  const data=values();
+  const controller=new AbortController();active=controller;
+  $("evaluate").disabled=true;$("evaluate").textContent="Evaluating…";
+  $("result").hidden=true;$("empty-state").hidden=false;
+  $("empty-title").textContent="Assessing movement…";
+  $("empty-message").textContent="Waiting for the Java controller.";
+  try{
+    const response=await evaluate(data,controller.signal);
+    if(seq===sequence) showResult(data,response);
+  }catch(error){
+    if(seq===sequence&&error.name!=="AbortError")showFailure(error.message);
+  }finally{
+    if(seq===sequence){active=null;$("evaluate").disabled=false;$("evaluate").textContent="Evaluate movement"}
+  }
+});
+function compareRow(type,response,selected){
+  const row=document.createElement("div");row.className="compare-row";
+  const name=document.createElement("span");name.textContent=typeName(type)+(selected?" (selected)":"");
+  const energy=document.createElement("strong");energy.textContent=response.required+" Wh";
+  const status=document.createElement("span");status.className="compare-status"+(response.status==="NOT_FEASIBLE"?" warn":"");
+  status.textContent=response.status;
+  row.append(name,energy,status);return row;
+}
+$("compare").addEventListener("click",async()=>{
+  if(!last)return;
+  if(!$("comparison").hidden){$("comparison").hidden=true;$("compare").textContent="Compare robot types";return;}
+  const seq=sequence;const record=last;
+  const other=record.input.type==="WHEELED"?"FLYING":"WHEELED";
+  $("technical").open=false;
+  $("compare").disabled=true;$("compare").textContent="Comparing…";
+  try{
+    const otherResult=await evaluate(Object.assign({},record.input,{type:other}));
+    if(seq!==sequence||last!==record)return;
+    if(otherResult.status==="INVALID")throw new Error(otherResult.output);
+    const content=$("comparison-content");content.replaceChildren(
+      compareRow(record.input.type,record.result,true),compareRow(other,otherResult,false));
+    $("compare-note").textContent=record.result.status==="NOT_FEASIBLE"&&otherResult.status==="FEASIBLE"
+      ?typeName(other)+" movement is feasible with the available battery."
+      :"Both estimates were calculated by the Java controller.";
+    $("comparison").hidden=false;$("compare").textContent="Hide comparison";
+  }catch(error){
+    if(seq!==sequence)return;
+    $("comparison-content").replaceChildren();
+    $("compare-note").textContent="Comparison unavailable: "+error.message;
+    $("comparison").hidden=false;$("compare").textContent="Hide comparison";
+  }finally{if(seq===sequence)$("compare").disabled=false}
+});
+$("technical").addEventListener("toggle",()=>{
+  if($("technical").open){$("comparison").hidden=true;$("compare").textContent="Compare robot types";}
+});
+$("copy").addEventListener("click",async()=>{
+  try{
+    await navigator.clipboard.writeText($("output").textContent);
+    $("copy").textContent="Copied";
+  }catch{
+    const range=document.createRange();range.selectNodeContents($("output"));
+    const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+    $("copy").textContent="Selected — copy using Ctrl+C";
+  }
+});
+</script>
+</body>
+</html>

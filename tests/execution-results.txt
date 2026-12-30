@@ -1,0 +1,41 @@
+Valid wheeled movement - PASS
+Input: 101 RoboA WHEELED 100 80
+Required Energy: 50.00 Wh
+Remaining Energy: 30.00 Wh
+Movement Status: FEASIBLE
+
+Invalid distance - PASS
+Input: 102 DroneA FLYING -20 100
+InvalidRobotOperationException: Distance must be positive.
+
+Insufficient energy - PASS
+Input: 103 DroneB FLYING 100 100
+Required Energy: 150.00 Wh
+Movement Status: NOT_FEASIBLE
+
+Exact battery - PASS
+Input: 104 DroneC FLYING 20 30
+Required Energy: 30.00 Wh
+Remaining Energy: 0.00 Wh
+Movement Status: FEASIBLE
+
+Negative battery - PASS
+Input: 105 RoboB WHEELED 10 -1
+InvalidRobotOperationException: Battery energy must be non-negative.
+
+Zero distance - PASS
+Input: 106 RoboC WHEELED 0 10
+InvalidRobotOperationException: Distance must be positive.
+
+Zero battery - PASS
+Input: 107 RoboD WHEELED 10 0
+Required Energy: 5.00 Wh
+Movement Status: NOT_FEASIBLE
+
+Unknown type - PASS
+Input: 108 RoboE TRACKED 10 15
+InvalidRobotOperationException: Invalid robot type.
+
+Nonnumeric input - PASS
+Input: 109 RoboF WHEELED abc 15
+InvalidRobotOperationException: Enter valid robot ID, name, type, distance and battery energy.

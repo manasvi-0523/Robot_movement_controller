@@ -1,0 +1,12 @@
+Interface event-logic tests (Node DOM stubs + real Java HTTP server; not a visual browser test)
+
+Local typography assets served without internet — PASS
+Load valid example without automatic execution — PASS
+Wheeled movement through Java HTTP backend — PASS
+Compare flying alternative using same Java backend — PASS
+Comparison collapses on demand — PASS
+Invalid distance displays actual backend exception — PASS
+Insufficient battery is a normal outcome, not an exception — PASS
+Compare wheeled fallback for insufficient flying battery — PASS
+Input changes hide outdated assessment — PASS
+Clear returns to fresh form — PASS
